@@ -215,20 +215,26 @@ footer {
 <section id="scanner">
   <div class="container">
     <div class="scanner-box">
-      <span class="tag">Бесплатный инструмент прямо в браузере · 0 байт уходит в сеть</span>
-      <h2>Проверьте фрагмент документа на забытые личные данные и реквизиты за 1 секунду</h2>
-      <p class="meta">Вставьте абзац договора, выгрузки или переписки перед отправкой в ChatGPT, Claude или подрядчику. Проверка идёт локально в памяти вашей вкладки — текст остаётся только на вашем устройстве.</p>
+      <span class="tag">Локальный модуль в вашем браузере · 0 байт уходит в сеть (работает даже при выключенном Wi-Fi)</span>
+      <h2>Проверьте фрагмент документа и снимите прямые реквизиты на своём компьютере за 1 секунду</h2>
+      <p class="meta">Этот блок выполняется целиком в оперативной памяти вашей вкладки — текст остаётся на вашем устройстве и никуда не отправляется. Вы можете сразу увидеть забытые счета и контакты либо в один клик заменить их сквозными обозначениями вроде <code>[Компания_1]</code> перед отправкой фрагмента в нейросеть или на бесплатную пробу.</p>
       <div class="cta-row" style="margin-bottom:8px">
         <button class="btn btn-ghost" type="button" onclick="fillSample()">Подставить пример договора с уязвимостями</button>
-        <button class="btn btn-primary" type="button" onclick="runLocalScan()">Проверить текст локально</button>
+        <button class="btn btn-primary" type="button" onclick="runLocalScan()">1. Подсветить реквизиты локально</button>
+        <button class="btn btn-ghost" id="copyMaskBtn" type="button" onclick="applyAndCopyMask()">2. Заменить на маски и скопировать черновик</button>
       </div>
-      <textarea id="scanInput" class="scanner-area" placeholder="Вставьте сюда фрагмент текста для локальной проверки на телефоны, ИНН, КПП, расчётные счета, паспорта, названия компаний и ФИО..."></textarea>
+      <textarea id="scanInput" class="scanner-area" placeholder="Вставьте сюда фрагмент текста (3–5 страниц) для локальной подсветки и замены телефонов, ИНН, КПП, расчётных счетов, паспортов, компаний в кавычках и полных ФИО..."></textarea>
       <div id="scanResult" class="scan-result">
         <div id="scanPills" class="stat-pills"></div>
         <div id="scanPreview" style="font-size:14px;line-height:1.6;color:#e2e8f0"></div>
-        <p class="meta" style="margin:14px 0 10px">Автоматика находит типовые реквизиты за секунду, а редкие контекстные связки и табличные смещения требуют дополнительной ручной сверки по проверочному листу. Если у вас десятки или сотни страниц — очищу весь пакет под ключ с журналом замен.</p>
-        <a class="btn btn-primary" href="https://t.me/clean_text_intake_bot" target="_blank" rel="noopener">Заказать бесплатную пробу очистки на 3–5 страницах</a>
+        <div id="maskedDraftWrap" style="display:none;margin-top:14px">
+          <div class="meta" style="margin-bottom:6px;color:#34d399;font-weight:600">Предварительно маскированный черновик (проверьте глазами перед отправкой):</div>
+          <textarea id="maskedDraftArea" class="scanner-area" readonly style="min-height:110px"></textarea>
+        </div>
+        <p class="meta" style="margin:14px 0 10px"><b>Почему для больших архивов нужна глубокая обработка:</b> браузерное правило за секунду снимает типовые прямые реквизиты, однако склонения фамилий без отчества, компании без кавычек, таблицы PDF и смысловые противоречия между документами требуют полного локального контура и ручной сверки по листу контроля.</p>
+        <a class="btn btn-primary" href="https://t.me/clean_text_intake_bot" target="_blank" rel="noopener">Отправить проверенный фрагмент (без реальных ПДн) на бесплатную пробу</a>
       </div>
+      <p class="meta" style="margin:12px 0 0;font-size:12.5px">Правовая оговорка («как есть»): браузерный инструмент предоставляется бесплатно для первичной самопроверки на устройстве пользователя и не гарантирует полного удаления косвенных персональных данных. Перед передачей любого текста в мессенджер или внешние ИИ-сервисы отправитель самостоятельно проверяет отсутствие запрещённых к передаче персональных данных третьих лиц (152-ФЗ).</p>
     </div>
   </div>
 </section>
@@ -253,8 +259,8 @@ footer {
 </section>
 <footer>
   <div class="container">
-    Мастерская «Чистый текст» · Самозанятый исполнитель (НПД, чек в «Мой налог») · Удалённо по всей России.<br>
-    Сайт работает полностью статично: куки, формы сбора персональных данных и сторонние счётчики отсутствуют. Мини-сканер выполняет проверку локально в памяти вашего браузера.
+    Мастерская «Чистый текст» · Самозанятый исполнитель (НПД, официальный чек в «Мой налог») · Удалённо по всей России.<br>
+    Сайт работает полностью статично: куки, формы сбора персональных данных и сторонние счётчики отсутствуют. Браузерный модуль выполняет подсветку и первичную замену локально на вашем устройстве (`0` байт передаётся по сети). · <a href="privacy.html">Правила работы с данными и 152-ФЗ</a>
   </div>
 </footer>
 
@@ -280,24 +286,22 @@ function runLocalScan() {
   if (!raw.trim()) { box.style.display = 'none'; return; }
 
   const rules = [
-    { name: 'Расчётный/корр. счёт', re: /\b(?:407|408|301)\d{17}\b/g },
-    { name: 'ИНН / КПП', re: /\b(?:ИНН|КПП)\s*[:№]?\s*\d{9,12}\b/gi },
-    { name: 'Телефон', re: /(?:\+7|8)[\s\-\(]*\d{3}[\s\-\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g },
-    { name: 'E-mail', re: /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g },
-    { name: 'Паспорт / карта', re: /\b\d{2}\s?\d{2}\s?\d{6}\b|\b(?:\d[ -]?){16}\b/g },
-    { name: 'Организация', re: /(?:ООО|АО|ПАО|ЗАО|ИП)\s+«[^»]{2,45}»/g },
-    { name: 'ФИО', re: /\b[А-ЯЁ][а-яё]{2,20}\s+[А-ЯЁ][а-яё]{2,20}\s+[А-ЯЁ][а-яё]{3,22}(?:ич|на)\b/g }
+    { name: 'Расчётный/корр. счёт', tag: 'Счёт', re: /\b(?:407|408|301)\d{17}\b/g },
+    { name: 'ИНН / КПП', tag: 'Реквизит', re: /\b(?:ИНН|КПП)\s*[:№]?\s*\d{9,12}\b/gi },
+    { name: 'Телефон', tag: 'Телефон', re: /(?:\+7|8)[\s\-\(]*\d{3}[\s\-\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g },
+    { name: 'E-mail', tag: 'Почта', re: /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g },
+    { name: 'Паспорт / карта', tag: 'Документ', re: /\b\d{2}\s?\d{2}\s?\d{6}\b|\b(?:\d[ -]?){16}\b/g },
+    { name: 'Организация', tag: 'Компания', re: /(?:ООО|АО|ПАО|ЗАО|ИП)\s+«[^»]{2,45}»/g },
+    { name: 'ФИО', tag: 'Человек', re: /\b[А-ЯЁ][а-яё]{2,20}\s+[А-ЯЁ][а-яё]{2,20}\s+[А-ЯЁ][а-яё]{3,22}(?:ич|на)\b/g }
   ];
 
   let counts = {};
-  let total = 0;
   let tokens = [];
 
-  rules.forEach((r, idx) => {
+  rules.forEach((r) => {
     raw.replace(r.re, (match, offset) => {
       counts[r.name] = (counts[r.name] || 0) + 1;
-      total += 1;
-      tokens.push({ start: offset, end: offset + match.length, label: r.name, text: match });
+      tokens.push({ start: offset, end: offset + match.length, label: r.name, tag: r.tag, text: match });
       return match;
     });
   });
@@ -313,13 +317,27 @@ function runLocalScan() {
   }
 
   let out = '';
+  let maskedOut = '';
+  let seenMap = {};
+  let tagSeq = {};
   let pos = 0;
   for (const t of filtered) {
-    out += escapeHtml(raw.slice(pos, t.start));
-    out += `<span class="hl" title="${t.label}">${escapeHtml(t.text)}</span>`;
+    const chunk = raw.slice(pos, t.start);
+    out += escapeHtml(chunk);
+    maskedOut += chunk;
+    const normKey = t.tag + ':' + t.text.trim().toLowerCase();
+    if (!seenMap[normKey]) {
+      tagSeq[t.tag] = (tagSeq[t.tag] || 0) + 1;
+      seenMap[normKey] = `[${t.tag}_${tagSeq[t.tag]}]`;
+    }
+    const maskCode = seenMap[normKey];
+    out += `<span class="hl" title="${t.label} → ${maskCode}">${escapeHtml(t.text)}</span>`;
+    maskedOut += maskCode;
     pos = t.end;
   }
   out += escapeHtml(raw.slice(pos));
+  maskedOut += raw.slice(pos);
+  window.__lastMaskedDraft = maskedOut;
 
   let pills = `<span class="stat-pill">Найдено маркеров: <b>${filtered.length}</b></span>`;
   for (const [k, v] of Object.entries(counts)) {
@@ -327,7 +345,24 @@ function runLocalScan() {
   }
   document.getElementById('scanPills').innerHTML = pills;
   document.getElementById('scanPreview').innerHTML = out.replace(/\n/g, '<br>');
+  document.getElementById('maskedDraftArea').value = maskedOut;
   box.style.display = 'block';
+}
+
+function applyAndCopyMask() {
+  runLocalScan();
+  const masked = window.__lastMaskedDraft || '';
+  if (!masked.trim()) return;
+  const wrap = document.getElementById('maskedDraftWrap');
+  wrap.style.display = 'block';
+  const btn = document.getElementById('copyMaskBtn');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(masked).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '✓ Очищенный черновик скопирован в буфер';
+      setTimeout(() => { btn.textContent = old; }, 2600);
+    });
+  }
 }
 </script>
 
