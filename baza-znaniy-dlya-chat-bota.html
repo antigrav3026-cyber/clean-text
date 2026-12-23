@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подготовка базы знаний для чат-бота с проверкой документов · Чистый текст</title>
+  <meta name="description" content="Очистка корпоративных документов от дублей и противоречий перед загрузкой в чат-бота и ИИ-ассистента. Каталог актуальных версий и 10 приёмочных вопросов с цитатами.">
+  <style>
+:root {
+  --bg: #0b1120;
+  --panel: #131c31;
+  --panel-2: #192540;
+  --border: #283655;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  font-size: 16px;
+}
+a { color: #93c5fd; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+nav {
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 17, 32, 0.92);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(8px);
+}
+.nav-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brand { font-weight: 800; font-size: 18px; color: #fff; letter-spacing: 0.2px; }
+.brand span { color: var(--amber); font-weight: 600; font-size: 13px; margin-left: 8px; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+.nav-links a { color: #cbd5e1; }
+.hero { padding: 52px 0 36px; }
+.tag {
+  display: inline-block;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.18; margin: 0 0 16px; letter-spacing: -0.4px; }
+.lead { font-size: 19px; color: #cbd5e1; max-width: 780px; margin: 0 0 26px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.btn {
+  display: inline-block;
+  padding: 13px 22px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  border: none;
+  text-decoration: none !important;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: var(--panel); color: #e2e8f0; border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--panel-2); }
+section { padding: 34px 0; border-top: 1px solid var(--border); }
+h2 { font-size: 25px; margin: 0 0 14px; line-height: 1.25; }
+h3 { font-size: 18px; margin: 0 0 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+}
+.price {
+  font-size: 24px;
+  font-weight: 800;
+  color: #fbbf24;
+  margin: 10px 0 6px;
+}
+.meta { color: var(--muted); font-size: 14px; }
+ul.clean { padding-left: 18px; margin: 10px 0 0; color: #cbd5e1; }
+ul.clean li { margin-bottom: 7px; }
+.scanner-box {
+  background: var(--panel);
+  border: 2px solid #2563eb;
+  border-radius: 16px;
+  padding: 24px;
+}
+.scanner-area {
+  width: 100%;
+  min-height: 135px;
+  background: #080d1a;
+  color: #e2e8f0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 12px 0;
+  resize: vertical;
+}
+.scan-result {
+  background: #080d1a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 14px;
+  display: none;
+}
+.hl {
+  background: rgba(239, 68, 68, 0.25);
+  border-bottom: 2px solid #ef4444;
+  color: #fecaca;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.stat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.stat-pill {
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+.ba-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14.5px; }
+.ba-table th, .ba-table td {
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+.ba-table th { background: var(--panel-2); color: #e2e8f0; }
+.badge-ok { color: #34d399; font-weight: 700; }
+.badge-warn { color: #fbbf24; font-weight: 700; }
+.trust-box {
+  background: linear-gradient(180deg, #131c31 0%, #0f172a 100%);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 24px;
+}
+footer {
+  border-top: 1px solid var(--border);
+  padding: 28px 0 48px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">Чистый текст <span>проверка документов и архивов для ИИ</span></a>
+    <div class="nav-links">
+      <a href="index.html#scanner">Онлайн-проверка ПДн</a>
+      <a href="baza-znaniy-dlya-chat-bota.html">База для чат-бота</a>
+      <a href="obezlichivanie-dokumentov.html">Обезличивание</a>
+      <a href="rasshifrovka-intervyu-s-tsitatami.html">Расшифровка с цитатами</a>
+      <a href="index.html#prices">Прайс</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="tag">Базовый пакет: 7 000 ₽ до 100 страниц · Проба 3–5 стр. бесплатно</span>
+    <h1>Подготовка базы знаний для чат-бота с проверкой противоречий</h1>
+    <p class="lead">Ваш чат-бот отвечает точно по вашим регламентам и прайсам, а разработчик и заказчик проходят приёмку проекта спокойно и с первого раза.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://www.avito.ru/moskva/predlozheniya_uslug/podgotovka_bazy_znaniy_dlya_chat-bota_s_proverkoy_8704882657" target="_blank" rel="noopener">Прислать 3–5 страниц на бесплатную пробу</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="container">
+    <h2>Что вы получаете на выходе из папки сырых PDF, DOCX и TXT</h2>
+    <div class="grid-3" style="margin-top:16px">
+      <div class="card">
+        <h3>Чистый каталог актуальных файлов</h3>
+        <p>Старые копии и черновики отделены от действующих редакций, текст очищен от мусора вёрстки и склеенных колонок.</p>
+      </div>
+      <div class="card">
+        <h3>Реестр споров и пробелов</h3>
+        <p>Список мест, где два ваших документа называют разные цифры или условия, с точным указанием файлов и строк.</p>
+      </div>
+      <div class="card">
+        <h3>10 вопросов для приёмки бота</h3>
+        <p>Готовый проверочный стенд с эталонными ответами и дословными цитатами, включая проверку честного ответа при нехватке данных.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="container">
+    <div class="trust-box">
+      <h2>Текст, которому можно верить</h2>
+      <p>В работе только ваши материалы: у каждого вывода и ответа есть прямая ссылка на исходный файл, строку или минуту записи. Сначала автоматическая очистка дублей и разметка, затем сильные платные модели и обязательная ручная сверка цитат. В итоговом наборе остаётся строго то, что подтверждено вашими источниками.</p>
+      <ul class="clean">
+        <li><b>Сначала бесплатная проба:</b> 3–5 страниц вашего документа или 10 минут аудио до оплаты — вы сразу видите готовый формат.</li>
+        <li><b>Единая фиксированная цена:</b> стоимость названа заранее в прайсе, работа по предоплате, официальный чек самозанятого.</li>
+        <li><b>Бережность к данным:</b> принимаю только материалы, которые вы вправе передать, либо даю локальный инструмент предварительной маскировки на вашей стороне; после сдачи заказа рабочие копии удаляются.</li>
+      </ul>
+      <div class="cta-row" style="margin-top:20px">
+        <a class="btn btn-primary" href="https://www.avito.ru/moskva/predlozheniya_uslug/podgotovka_bazy_znaniy_dlya_chat-bota_s_proverkoy_8704882657" target="_blank" rel="noopener">Прислать 3–5 страниц на бесплатную пробу</a>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="container">
+    Мастерская «Чистый текст» · Самозанятый исполнитель (НПД, чек в «Мой налог») · Удалённо по всей России.<br>
+    Сайт работает полностью статично: куки, формы сбора персональных данных и сторонние счётчики отсутствуют. Мини-сканер выполняет проверку локально в памяти вашего браузера.
+  </div>
+</footer>
+
+</body>
+</html>
