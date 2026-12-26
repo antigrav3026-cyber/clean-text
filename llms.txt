@@ -9,6 +9,6 @@
 
 ## Бесплатные инструменты и проба до оплаты
 - [Онлайн мини-сканер реквизитов в браузере (0 байт по сети)](https://antigrav3026-cyber.github.io/clean-text/#scanner)
-- [Telegram-приёмная с мгновенной бесплатной автопробой до 5 страниц](https://t.me/clean_text_intake_bot)
+- [Telegram-приёмная с мгновенной бесплатной автопробой до 5 страниц](https://t.me/clean_text_3026_bot)
 - [Открытый Python-инструмент первичной маскировки (MIT)](https://github.com/antigrav3026-cyber/clean-text-deid-ru)
 - [Правила работы с данными и границы покрытия (152-ФЗ)](https://antigrav3026-cyber.github.io/clean-text/privacy.html)
